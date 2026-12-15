@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan Laminadora PET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hoja de ruta de planta, clara y seca, para leer de pie junto a la línea
+   IDEA: la pizarra de turnos de la laminadora: cada turno es una banda llena de tableros
+   PICTURE: barras por turno, segmentadas con el color y acabado real de cada lámina
+   COLOUR and TYPE: blanco, tinta #14161a, verde petróleo #0b5d63; colores de lámina como muestras; Archivo + Inter
+   LAYOUT: título y cifras arriba, pizarra de turnos, secuencia detallada, alertas, supuestos, datos originales */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e9eef0);--mut:light-dark(#5b6168,#9aa6ab);--rule:light-dark(#dfe2e5,#25323a);--soft:light-dark(#f3f5f6,#142027);--ac:light-dark(#0b5d63,#5cc3c9);--warn:light-dark(#a1300f,#ff8a65);--ok:light-dark(#2f6b3a,#7fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(3vw,14px)}.wrap{max-width:1600px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;margin-bottom:12px}
+.sub{color:var(--mut);margin:10px 0 0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:24px;border-top:2px solid var(--ink)}
+.kpi{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:26px 0 14px;padding:14px 16px;background:var(--soft);border-radius:10px}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.ctl input,.ctl select{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ctl input[type=number]{width:110px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.board{display:grid;gap:10px}
+.sh{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 70px;gap:12px;align-items:center}
+.sh .lab{font-size:14px;line-height:1.25}.sh .lab b{font-family:Archivo,sans-serif;font-size:16px;display:block}
+.sh .num{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.bar{display:flex;height:64px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--soft) 0 8px,transparent 8px 16px);border:1px solid var(--rule)}
+.seg{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 8px;font-size:12px;line-height:1.2;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.seg small{opacity:.85}
+.seg.HG::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 42%,transparent 55%);pointer-events:none}
+.seg.MP::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px);pointer-events:none}
+.seg.late{box-shadow:inset 0 -6px 0 var(--warn)}
+.strip{display:flex;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--rule)}
+.strip .seg{border-right:2px solid var(--bg)}.seg b{font:700 15px Archivo,sans-serif}
+.cut b{font-weight:600;white-space:nowrap}.cut span{display:block;color:var(--mut);font-size:12px}
+.flow{display:block;white-space:nowrap;font-variant-numeric:tabular-nums;margin-bottom:4px}.flow i{font-style:normal;color:var(--mut);font-size:12px;display:block}.tb{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:start;padding:3px 0}.tb+.tb{border-top:1px dashed var(--rule);margin-top:3px;padding-top:6px}.hrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}.hrow h2{margin:0}#xls{font:600 16px Inter,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--ac);color:light-dark(#fff,#0d1416);cursor:pointer}#xls:disabled{opacity:.6}@media print{.ctl,#xls{display:none}}.oc span{display:block;color:var(--mut);font-size:12px;line-height:1.3}#plan{font-size:13px}#plan td,#plan th{padding:7px 6px}.cut span{line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13px;color:var(--mut)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 12px Inter,sans-serif;color:var(--mut);text-align:left;padding:8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.shr td{background:var(--soft);font-weight:600;font-family:Archivo,sans-serif;font-size:15px;border-bottom:1px solid var(--ink)}
+tr.chg td{border-top:2px solid var(--ac)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.bad{color:var(--warn)}.good{color:var(--ok)}.mut{color:var(--mut)}
+.nw{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.cards ul{margin:0;padding-left:18px}.cards li{margin:6px 0}
+.raw td,.raw th{font-size:13px;white-space:nowrap}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:600px){.sh{grid-template-columns:minmax(0,1fr) 60px}.sh .bar{grid-column:1/-1;grid-row:2}.seg small{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr.shr td{padding-inline-start:0}.stack tr.shr td::before{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg{animation:grow .5s ease-out both}@keyframes grow{from{opacity:0;transform:translateX(-8px)}}}
+td.mk{white-space:nowrap;min-width:150px}.mk label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px}.mk input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok);cursor:pointer}.mk .ext{margin-left:10px;color:var(--mut)}.mk input[type=number]{width:64px;min-height:36px;font:15px Inter,sans-serif;padding:4px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}.mk input:disabled{opacity:.5;cursor:default}.mk small{display:block;color:var(--mut);font-size:11px;margin-top:2px}tr.done td{background:light-dark(#e8f3ea,#16301c)}tr.done td.mk label:first-child{color:var(--ok);font-weight:600}.mkbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 10px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;font-size:14px}.mkbar b{font-family:Archivo,sans-serif}
+body.nomk .mkbar,body.nomk td.mk,body.nomk th.mkh{display:none}
+.tabs{display:flex;gap:4px;margin-top:22px;border-bottom:2px solid var(--ink)}.tabs button{font:600 16px Archivo,Inter,sans-serif;min-height:44px;padding:8px 20px;border:1px solid var(--rule);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft);color:var(--mut);cursor:pointer}.tabs button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band"><div class="wrap">
+<h1 id="ttl">Plan de producción Laminadora PET</h1>
+<p class="sub" id="lead">Borrador para revisar. Orden por fecha de entrega, luego color y acabado, código y espesor. Las pasadas son solo de referencia: los turnos los maneja planta.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tb-plan" aria-selected="true">Plan</button><button type="button" role="tab" id="tb-hist" aria-selected="false">Histórico</button></div>
+<div id="pv-head"><div class="kpis" id="kpis"></div></div>
+</div></header>
+<div id="pv-plan">
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Corridas con material</h2>
+<form class="ctl" id="ctl" onsubmit="return false">
+<label for="win">Agrupar fechas cercanas<select id="win"><option value="0" selected>No: estricto por fecha</option><option value="3">Ventanas de 3 días</option><option value="7">Ventanas de 7 días</option><option value="14">Ventanas de 14 días</option></select></label>
+<label for="kb"><span>Filas sin fecha (kanban)</span><select id="kb"><option value="color" selected>Junto a su mismo color</option><option value="end">Al final</option><option value="out">Dejar fuera</option></select></label>
+</form>
+<div class="strip" id="strip"></div>
+<div class="legend" id="legend"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="hrow"><h2>Plan: primero lo que tiene material</h2><button id="xls" type="button" hidden>Imprimir plan (Excel)</button></div><p id="xmsg" class="mut" style="margin:0 0 8px;font-size:14px" aria-live="polite"></p>
+<p class="sub" style="margin:0 0 14px">Tres bloques: producción con tablero cortado disponible, luego las muestras, y al final lo que no tiene material. No hay parciales: una línea se produce solo si alcanza completa; si no, baja entera a pendientes y su tablero queda libre para las siguientes. Si un código de cortado o de arena se repite, el saldo que sobra pasa a la siguiente línea en este mismo orden. Una línea verde marca un cambio de color o acabado.</p>
+<div class="mkbar"><span><b>Avance de planta:</b> marquen <b>Listo</b> cuando terminen una línea y pongan en <b>+</b> los tableros extra que pasaron por no conformes. Es solo referencia; el histórico sigue saliendo del KAMBAN.</span><span id="mkmsg" class="mut" aria-live="polite"></span></div>
+<div class="scroll"><table class="stack" id="plan"></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Saldo por código de tablero</h2>
+<p class="sub" style="margin:0 0 14px">Stock inicial de la hoja (cortado col J, arena col N), cuánto consume este plan y cuánto queda al final.</p>
+<div class="scroll"><table class="stack" id="bal"></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap cards">
+<div><h2>Para revisar</h2><ul id="alerts"></ul></div>
+<div><h2>Supuestos del borrador</h2><ul>
+<li>Pasadas = tableros pedidos (col F) × caras con PET. Todo lo que dice <b>/MEL</b> o <b>/MELA</b> lleva PET en una cara y melamina en la otra: 1 pasada. Si la descripción dice <b>2 CARAS</b> o <b>2C</b>, cuenta 2 pasadas.</li>
+<li>Familia desde la col C: <b>MT PLUS</b> = Mate Plus, <b>HG</b> = High Gloss, <b>MT</b> = Mate. El color es la palabra de color (Blanco, Cashmere, Visón, Antracita, Negro, Verde, Azul).</li>
+<li>Espesor = último número de la col D (18, 15, 9). Dentro de un mismo color se pasa primero el espesor mayor.</li>
+<li>Sin parciales: si el saldo de cortado + arena no alcanza para la línea completa, la línea entera va a pendientes y no consume nada.</li><li>Muestras = todo lo que dice MUESTRA en la col E. Van después de la producción y antes de lo pendiente. El material se reparte primero a la producción, en su orden, y lo que sobra va a las muestras.</li><li>No se reparte en turnos ni se limita la capacidad: la página da solo el orden.</li><li>Al cambiar de fecha, el plan sigue con la familia y el color del último lote para ahorrar un cambio. Dentro de una fecha: High Gloss, Mate, Mate Plus; colores de claro a oscuro.</li>
+<li>Material: solo se usan las columnas hasta la N. Para cada línea se gasta primero el tablero de arena (col L/N) si lo tiene y luego el cortado (col H/J). Cada saldo se arrastra a la siguiente línea que use el mismo código. Las columnas P a R (tablero en otra medida) no se toman en cuenta.</li><li>Las filas sin número de orden ni fecha se tratan como kanban; si en la col E dicen MUESTRAS van al bloque de muestras.</li><li>“Agrupar fechas cercanas” junta las entregas que caen en la misma ventana de días y las ordena por color; por defecto está apagado para respetar el orden estricto por fecha que pediste.</li>
+
+</ul></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Datos de la hoja, columnas A a N</h2>
+<p class="sub" style="margin:0 0 14px">Tal como están en la pestaña PLAN PRODUCCION, sin las filas vacías. K está vacía y se omite; de la P en adelante queda fuera.</p>
+<div class="scroll"><table class="raw" id="raw"></table></div>
+</div></section>
+</div>
+<div id="pv-hist" hidden>
+<section class="band" style="padding-top:24px" id="histo"><div class="wrap">
+<div class="hrow"><h2>Histórico de lo producido, últimos 45 días</h2><button id="hxls" type="button" hidden>Descargar histórico (Excel)</button></div>
+<p class="sub" style="margin:0 0 14px">Cada línea que estaba en el plan y desaparece en la siguiente actualización del KAMBAN se registra como producida, con la fecha y hora en que salió del plan. Si la orden sigue pero con menos tableros, se registra la diferencia como parcial. Se guarda 45 días. Lo anterior al 11 dic se reconstruyó con los planes del 4 y 5 dic, por eso solo tiene el rango de fechas.</p>
+<form class="ctl" onsubmit="return false" style="margin-top:0"><label for="hq">Buscar orden, cliente o código<input id="hq" type="search" style="width:260px"></label></form>
+<p id="hmsg" class="mut" style="margin:0 0 8px;font-size:14px" aria-live="polite"></p>
+<div class="scroll"><table class="stack" id="hist"></table></div>
+</div></section>
+</div>
+<footer class="band" style="padding-top:0"><div class="wrap" id="foot"></div></footer>
+<script>
+{
+const D={"meta": {"fecha_hoja": "2026-12-15", "headers": {"A": "Número orden", "B": "No Item", "C": "Descripción", "D": "Línea descripción 2", "E": "X-Ref Búsqueda", "F": "Cantidad Pedido", "G": "Fecha de entrega", "H": "Codigo cortado", "I": "Descripción cortado", "J": "Cantidad Cortado", "K": null, "L": "ARENA", "M": null, "N": null, "O": null, "P": null, "Q": null, "R": "STOCK TABLERO CRUDO"}, "generado": "15/12/2026 16h10"}, "rows": [{"A": 1055946, "B": "FIBPBRC0014", "C": "MDF PET VISON HG/MEL 4815", "D": "1220X2440X15", "E": "CUENCA  ESTANDAR", "F": 44, "G": "2026-12-16", "H": "FIBFMLC2812", "I": "MDF MEL FORTE 1C VISON 4815 S", "J": 24, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2814", "Q": "MDF MEL FORTE 1C VISON 6815 S", "R": 65, "fila": 3}, {"A": 1055950, "B": "FIBPBRC0019", "C": "MDF PET VISON HG/MEL 4818", "D": "1220X2440X18", "E": "REPOSICION AUT. EDIM-UIO", "F": 20, "G": "2026-12-16", "H": "FIBFMLC2816", "I": "MDF MEL FORTE 1C VISON 4818 S", "J": 16, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2817", "Q": "MDF MEL FORTE 1C VISON 6818 S", "R": 7, "fila": 4}, {"A": 1055951, "B": "FIBPBRC0014", "C": "MDF PET VISON HG/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 44, "G": "2026-12-16", "H": "FIBFMLC2812", "I": "MDF MEL FORTE 1C VISON 4815 S", "J": 24, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2814", "Q": "MDF MEL FORTE 1C VISON 6815 S", "R": 65, "fila": 5}, {"A": 1055952, "B": "FIBPBHC0013", "C": "MDF PET RH VISON HG/MEL 4818", "D": "1220X2440X18", "E": "REPOSICION AUT. EDIM-GYE", "F": 20, "G": "2026-12-16", "H": "FIBFMHC1071", "I": "MDF RH MEL 1C VISON 4818 S", "J": 0, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMHC1075", "Q": "MDF RH MEL 1C VISON 6818 S", "R": 21, "fila": 6}, {"A": 1055954, "B": "FIBPBHC0010", "C": "MDF PET RH VISON HG/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-GYE", "F": 44, "G": "2026-12-16", "H": "FIBFMHC1073", "I": "MDF RH MEL 1C VISON 4815 S", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMHC1076", "Q": "MDF RH MEL 1C VISON 6815 S", "R": 44, "fila": 7}, {"A": 1056254, "B": "FIBPMTC0008", "C": "MDF PET CASHMERE MT/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-12", "H": "FIBFMLC2811", "I": "MDF MEL FORTE 1C LUNA 4815 S", "J": 23, "K": null, "L": "FIBFMLC2506", "M": "FP MELA FORTE 1C LUNA 4815 A", "N": 16, "O": null, "P": "FIBFMLC2813", "Q": "MDF MEL FORTE 1C LUNA 6815 S", "R": 160, "fila": 8}, {"A": 1056255, "B": "FIBPMHC0008", "C": "MDF PETRH CASHMEREMT/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-12", "H": "FIBFMHC1072", "I": "MDF RH MEL 1C LUNA 4815 S", "J": 25, "K": null, "L": "FIBFMHC0945", "M": "FP RH MELA 1C LUNA 4815 A", "N": 1, "O": null, "P": "FIBFMHC0813", "Q": "MDF RH MELA 1C LUNA 6815 S", "R": 135, "fila": 9}, {"A": 1056400, "B": "FIBPMCC0013", "C": "MDF CBPET 2C CASHMEREMT4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 180, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 10}, {"A": 1056401, "B": "FIBPBCC0011", "C": "MDF CB PET 2C CASHMERE HG 4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 72, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 11}, {"A": 1056402, "B": "FIBPBCC0010", "C": "MDF CB PET 2C VISON HG 4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 36, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 12}, {"A": 1056403, "B": "FIBPPCC0015", "C": "MDF CBPET 2C VISONMTPLUS4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 72, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 13}, {"A": 1056404, "B": "FIBPPCC0011", "C": "MDF CBPET 2C NEGROMTPLUS4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 72, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 14}, {"A": 1056405, "B": "FIBPBCC0009", "C": "MDF CBPET 2C ANTRACITAHG4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 36, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 15}, {"A": 1056406, "B": "FIBPPCC0012", "C": "MDF CBPET 2C ANTRAC.MTPLUS4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 36, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 16}, {"A": 1056407, "B": "FIBPPCC0013", "C": "MDF CBPET 2C VERDEMTPLUS4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 36, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 17}, {"A": 1056408, "B": "FIBPPCC0014", "C": "MDF CBPET 2C AZULMTPLUS4918", "D": "1220X2750X18", "E": "SQ-7640/JUGENO-EE.UU", "F": 36, "G": "2026-12-30", "H": "FIBFPLS0115", "I": "FIBRAPLAC CARB 18MM", "J": 1, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFPLS0114", "Q": "FIBRAPLAC CARB 18MM", "R": 1590, "fila": 18}, {"A": 1056747, "B": "FIBPMHC0008", "C": "MDF PETRH CASHMEREMT/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-GYE", "F": 44, "G": "2026-12-14", "H": "FIBFMHC1072", "I": "MDF RH MEL 1C LUNA 4815 S", "J": 25, "K": null, "L": "FIBFMHC0945", "M": "FP RH MELA 1C LUNA 4815 A", "N": 1, "O": null, "P": "FIBFMHC0813", "Q": "MDF RH MELA 1C LUNA 6815 S", "R": 135, "fila": 19}, {"A": 1056787, "B": "FIBPBRC0013", "C": "MDF PET CASHMERE HG/MEL 4815", "D": "1220X2440X15", "E": "DECOMADERAS GUARNIZO", "F": 22, "G": "2026-12-18", "H": "FIBFMLC2811", "I": "MDF MEL FORTE 1C LUNA 4815 S", "J": 23, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2813", "Q": "MDF MEL FORTE 1C LUNA 6815 S", "R": 160, "fila": 20}, {"A": 1057522, "B": "FIBPMTC0006", "C": "FP PET CASHMERE MT/MELA 4818", "D": "1220X2440X18", "E": "REPOSICION AUT. EDIM-UIO", "F": 20, "G": "2026-12-18", "H": "FIBFMLC2815", "I": "MDF MEL FORTE 1C LUNA 4818 S", "J": 42, "K": null, "L": "FIBFMLC2505", "M": "FP MELA FORTE 1C LUNA 4818 A", "N": 116, "O": null, "P": "FIBFMLC2818", "Q": "FP MELA FORTE 1C LUNA 6818 S", "R": 81, "fila": 21}, {"A": 1057523, "B": "FIBPBRC0008", "C": "MDF PET ANTRACITA HG/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-23", "H": "FIBFMLC2563", "I": "FP MELA FORTE 1C TITANIO 4815S", "J": 90, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2564", "Q": "FP MELA FORTE 1C TITANIO 6815S", "R": 64, "fila": 22}, {"A": 1057524, "B": "FIBPMPC0015", "C": "MDF PETANTRA.MTPLUS/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-18", "H": "FIBFMLC2563", "I": "FP MELA FORTE 1C TITANIO 4815S", "J": 90, "K": null, "L": 0, "M": null, "N": 0, "O": null, "P": "FIBFMLC2564", "Q": "FP MELA FORTE 1C TITANIO 6815S", "R": 64, "fila": 23}, {"A": 1057525, "B": "FIBPMHC0008", "C": "MDF PETRH CASHMEREMT/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-18", "H": "FIBFMHC1072", "I": "MDF RH MEL 1C LUNA 4815 S", "J": 25, "K": null, "L": "FIBFMHC0945", "M": "FP RH MELA 1C LUNA 4815 A", "N": 1, "O": null, "P": "FIBFMHC0813", "Q": "MDF RH MELA 1C LUNA 6815 S", "R": 135, "fila": 24}, {"A": 1057526, "B": "FIBPMTC0008", "C": "MDF PET CASHMERE MT/MEL 4815", "D": "1220X2440X15", "E": "REPOSICION AUT. EDIM-UIO", "F": 22, "G": "2026-12-18", "H": "FIBFMLC2811", "I": "MDF MEL FORTE 1C LUNA 4815 S", "J": 23, "K": null, "L": "FIBFMLC2506", "M": "FP MELA FORTE 1C LUNA 4815 A", "N": 16, "O": null, "P": "FIBFMLC2813", "Q": "MDF MEL FORTE 1C LUNA 6815 S", "R": 160, "fila": 25}, {"A": 1057527, "B": "FIBPMHC0007", "C": "MDF PETRH CASHMEREMT/MEL 4818", "D": "1220X2440X18", "E": "REPOSICION AUT. EDIM-GYE", "F": 20, "G": "2026-12-18", "H": "FIBFMHC1070", "I": "MDF RH MEL 1C LUNA 4818 S", "J": 51, "K": null, "L": "FIBFMHC0944", "M": "FP RH MELA 1C LUNA 4818 A", "N": 95, "O": null, "P": "FIBFMHC1074", "Q": "FP RH MELA 1C LUNA 6818 S", "R": 10, "fila": 26}]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const pdate=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=d=>d?`${DIA[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`:'sin fecha';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const num=v=>typeof v==='number'?v:0;
+const FAM={HG:'High Gloss',MT:'Mate',MP:'Mate Plus'},FORD={HG:0,MT:1,MP:2};
+const COL=[['BLANCO','Blanco','#f2f2ee'],['CASHMERE','Cashmere','#cdbba5'],['VISON','Visón','#8b7766'],['VERDE','Verde','#5d7b5b'],['AZUL','Azul','#2f5078'],['ANTRA','Antracita','#4a4e52'],['NEGRO','Negro','#1c1c1c']];
+function parse(r){const c=String(r.C||'').toUpperCase().replace(/\s+/g,' ');
+ const fam=/MT\.? ?PLUS/.test(c)?'MP':/HG/.test(c)?'HG':/MT/.test(c)?'MT':'HG';
+ const ci=COL.findIndex(k=>c.includes(k[0]));const col=ci<0?{i:9,n:'Otro',h:'#999'}:{i:ci,n:COL[ci][1],h:COL[ci][2]};
+ const caras=/2 ?CARAS|\b2C\b/.test(c)?2:1;const esp=Number(String(r.D||'').split(/x/i).pop())||0;
+ const tab=num(r.F);return{r,fam,col,caras,esp,tab,pas:tab*caras,date:pdate(r.G),rh:/PETRH|\bRH\b/.test(c)}}
+const all=D.rows.map(parse).filter(x=>x.tab>0);
+const safe=s=>String(s).replace(/[^A-Za-z0-9_.:@+-]/g,'_');
+{const oc=new Map();for(const x of all){const b=safe(x.r.A||'KB')+'~'+safe(x.r.B);const k=oc.get(b)||0;oc.set(b,k+1);x.key=b+'~'+k}}
+const MK=new Map();let DB=null,RO=false;
+const mkv=k=>{const m=MK.get(k)||{};return{ok:m.ok===true,extra:Math.max(0,Math.round(Number(m.extra)||0)),at:typeof m.at==='string'?m.at:''}};
+const mkc=x=>`<td class="mk"><label><input type="checkbox" class="mk-ok" data-k="${esc(x.key)}" disabled> Listo</label><label class="ext">+<input type="number" min="0" step="1" inputmode="numeric" class="mk-x" data-k="${esc(x.key)}" placeholder="0" disabled aria-label="Tableros extra por no conformes"></label><small></small></td>`;
+function sequence(items,win,kbm){
+ const dated=items.filter(x=>x.date),kb=items.filter(x=>!x.date);
+ const t0=dated.length?Math.min(...dated.map(x=>+x.date)):0;
+ const bk=x=>win>0?String(Math.floor((x.date-t0)/864e5/win)).padStart(4,'0'):iso(x.date);
+ const byD=new Map();for(const x of (kbm==='end'?items:dated)){const k=x.date?bk(x):'~';(byD.get(k)||byD.set(k,[]).get(k)).push(x)}
+ const out=[];let pf=null,pc=null;
+ for(const k of [...byD.keys()].sort()){const g=new Map();for(const x of byD.get(k)){const kk=x.fam+'|'+x.col.n;(g.get(kk)||g.set(kk,[]).get(kk)).push(x)}
+  const keys=[...g.keys()].sort((a,b)=>{const A=g.get(a)[0],B=g.get(b)[0];const s=x=>(x.fam===pf&&x.col.n===pc?0:x.fam===pf?1:2);return s(A)-s(B)||FORD[A.fam]-FORD[B.fam]||A.col.i-B.col.i});
+  for(const kk of keys){const xs=g.get(kk).sort((a,b)=>b.esp-a.esp||String(a.r.B).localeCompare(b.r.B)||(a.date||0)-(b.date||0)||num(a.r.A)-num(b.r.A));out.push(...xs);pf=xs[0].fam;pc=xs[0].col.n}}
+ if(kbm==='color'){for(const x of kb.sort((a,b)=>b.esp-a.esp)){let j=-1;for(let i=out.length-1;i>=0;i--){const o=out[i];if(o.fam===x.fam&&o.col.n===x.col.n){j=i;break}}
+  if(j<0)out.push(x);else{let e=j;while(e+1<out.length&&out[e+1].fam===x.fam&&out[e+1].col.n===x.col.n)e++;let ins=e+1;for(let i=j;i>=0&&out[i].fam===x.fam&&out[i].col.n===x.col.n;i--){if(out[i].esp<x.esp)ins=i}out.splice(ins,0,x)}}}
+ return out}
+function material(seq){const pool=new Map(),info=new Map();
+ const get=(c,v,d,t)=>{if(!c)return null;if(!pool.has(c)){pool.set(c,num(v));info.set(c,{c,d,t,ini:num(v),use:0})}return c};
+ for(const x of seq){const ks=[[x.r.L,x.r.N,x.r.M,'Arena'],[x.r.H,x.r.J,x.r.I,'Cortado']].map(([c,v,d,t])=>get(c,v,d,t));
+  const avail=ks.reduce((a,k)=>a+(k?pool.get(k):0),0),ok=avail>=x.tab;let need=ok?x.tab:0;x.avail=avail;x.m=[];
+  for(const k of ks){if(!k){x.m.push(null);continue}const before=pool.get(k),u=Math.min(need,before);pool.set(k,before-u);info.get(k).use+=u;need-=u;x.m.push({c:k,before,u,after:before-u})}
+  x.short=ok?0:x.tab}
+ return [...info.values()]}
+function txtc(h){const v=parseInt(h.slice(1),16),r=v>>16,g=v>>8&255,b=v&255;return (r*299+g*587+b*114)/1000>150?'#14161a':'#ffffff'}
+const fmt=n=>n.toLocaleString('es-EC');
+const ctl={kb:document.getElementById('kb'),win:document.getElementById('win')};
+const base=pdate(D.meta.fecha_hoja)||new Date();
+let saved={};try{saved=JSON.parse(localStorage.getItem('planpet2')||'{}')}catch(e){}
+ctl.kb.value=saved.kb||'color';ctl.win.value=saved.win||'0';
+const tb2=(t,c,d,m,pend)=>`<div class="tb"><div class="cut"><b>${esc(c||'—')}</b><span>${esc(d||'')}</span></div><div>${pend?`<span class="flow"><i>${t}</i>hay <b class="bad">${fmt(m?m.before:0)}</b></span>`:m?fl(m,t):''}</div></div>`;
+const fl=(m,t)=>m?`<span class="flow"><i>${t}</i>${fmt(m.before)} − ${fmt(m.u)} = <b>${fmt(m.after)}</b></span>`:'<span class="mut">—</span>';
+let LAST=null;
+function render(){
+ const kbm=ctl.kb.value,win=Number(ctl.win.value);
+ try{localStorage.setItem('planpet2',JSON.stringify({kb:kbm,win:ctl.win.value}))}catch(e){}
+ const items=all.filter(x=>kbm!=='out'||x.date);
+ const isM=x=>/MUESTRA/i.test(String(x.r.E||''));
+ const seqP=sequence(items.filter(x=>!isM(x)),win,kbm),seqM=sequence(items.filter(isM),win,kbm);
+ const bal=material(seqP.concat(seqM));
+ const B1=[],B2=[],B3=[];
+ for(const x of seqP){if(x.short)B3.push({x,q:x.tab,pend:1});else B1.push({x,q:x.tab})}
+ for(const x of seqM){if(x.short)B3.push({x,q:x.tab,pend:1});else B2.push({x,q:x.tab})}
+ const prod=B1.concat(B2);
+ const runs=[];prod.forEach(({x,q})=>{const l=runs[runs.length-1];if(l&&l.fam===x.fam&&l.col.n===x.col.n){l.pas+=q*x.caras}else runs.push({fam:x.fam,col:x.col,pas:q*x.caras})});
+ let esp=0;prod.forEach((o,i)=>{if(i){const p=prod[i-1].x,x=o.x;if(p.fam===x.fam&&p.col.n===x.col.n&&p.esp!==x.esp)esp++}});
+ const sp=a=>a.reduce((t,o)=>t+o.q*o.x.caras,0),st=a=>a.reduce((t,o)=>t+o.q,0);
+ document.getElementById('ttl').textContent=`Con material: ${fmt(sp(prod))} pasadas en ${runs.length} corridas de color`;
+ document.getElementById('kpis').innerHTML=[[B1.length,`líneas de producción con material (${fmt(sp(B1))} pasadas)`],[B2.length,`muestras con material (${fmt(sp(B2))} pasadas)`],[Math.max(0,runs.length-1),'cambios de color o acabado'],[esp,'cambios solo de espesor'],[B3.length,'líneas pendientes por falta de cortado'],[fmt(st(B3)),'tableros pendientes']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ document.getElementById('strip').innerHTML=runs.map((r,i)=>`<div class="seg ${r.fam}" style="flex:${r.pas} 1 0;background:${r.col.h};color:${txtc(r.col.h)}" title="${i+1}. ${esc(r.col.n)} ${esc(FAM[r.fam])} · ${r.pas} pasadas"><b>${i+1}</b><span>${esc(r.col.n)}</span><small>${esc(FAM[r.fam])} · ${r.pas}</small></div>`).join('')||'<p class="mut" style="padding:12px">No hay nada con material.</p>';
+ const used=[...new Map(prod.map(o=>[o.x.col.n,o.x.col.h])).entries()];
+ document.getElementById('legend').innerHTML=used.map(([n,h])=>`<span><i class="sw" style="background:${h}"></i>${esc(n)}</span>`).join('')+'<span>Solo lo que tiene material · ancho según pasadas · brillo diagonal: High Gloss · liso: Mate · rayado fino: Mate Plus</span>';
+ const H=['#','Entrega','Orden / cliente','Producto','Descripción','Esp.','Tab.','Pas.','Tablero','Saldo − usa = queda','Estado','Avance planta'];const HC2=i=>i===H.length-1?' class="mkh"':'';
+ let n=0;
+ const rows=(arr,title,note)=>{if(!arr.length)return '';let prev=null;return `<tr class="shr"><td colspan="${H.length}">${title} · ${arr.length} líneas · ${fmt(st(arr))} tableros · ${fmt(sp(arr))} pasadas${note?` <span class="mut" style="font:400 13px Inter,sans-serif">${note}</span>`:''}</td></tr>`+arr.map(({x,q,pend})=>{n++;const c=prev&&(prev.fam!==x.fam||prev.col.n!==x.col.n);prev=x;
+  const tb=q===x.tab?x.tab:`${q} <span class="mut">de ${x.tab}</span>`;
+  const stt=pend?`<span class="tag bad">no alcanza</span>`:`<span class="tag good">ok</span>`;
+  return `<tr data-k="${esc(x.key)}"${c?' class="chg"':''}><td class="n">${n}</td><td class="nw">${esc(fd(x.date))}</td><td class="oc">${esc(x.r.A||'—')}<span>${esc(x.r.E||'')}</span></td><td class="oc"><b class="nw">${esc(x.r.B)}</b><span class="nw"><i class="sw" style="background:${x.col.h}"></i>${esc(x.col.n)} ${esc(FAM[x.fam])}</span></td><td>${esc(x.r.C)}</td><td class="n">${x.esp}</td><td class="n">${tb}</td><td class="n">${fmt(q*x.caras)}</td><td colspan="2" class="pair">${tb2('Cortado',x.r.H,x.r.I,x.m[1],pend)}${x.r.L?tb2('Arena',x.r.L,x.r.M,x.m[0],pend):''}</td><td>${stt}</td>${mkc(x)}</tr>`}).join('')};
+ LAST={B1,B2,B3};
+ const body=rows(B1,'1. Producción con material','en orden de fecha, color, código y espesor')+rows(B2,'2. Muestras con material','')+rows(B3,'3. Pendiente por falta de tablero cortado','se mueve arriba cuando el Kanban tenga material');
+ document.getElementById('plan').innerHTML=`<thead><tr>${H.map((h,i)=>`<th${[0,5,6,7].includes(i)?' class="n"':HC2(i)}>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;applyMarks();
+ const seq=seqP.concat(seqM),short=B3.map(o=>o.x);
+ const T={Arena:0,Cortado:1};
+ document.getElementById('bal').innerHTML=`<thead><tr><th>Tipo</th><th>Código</th><th>Descripción</th><th class="n">Stock inicial</th><th class="n">Consume el plan</th><th class="n">Queda</th></tr></thead><tbody>${bal.sort((a,b)=>T[a.t]-T[b.t]||a.c.localeCompare(b.c)).map(b=>`<tr><td>${b.t}</td><td class="nw"><b>${esc(b.c)}</b></td><td>${esc(b.d||'')}</td><td class="n">${fmt(b.ini)}</td><td class="n">${fmt(b.use)}</td><td class="n${b.ini-b.use===0&&b.use>0?' bad':''}">${fmt(b.ini-b.use)}</td></tr>`).join('')}</tbody>`;
+ const al=[];
+ if(short.length)al.push(`${short.length} líneas (${fmt(B3.reduce((t,o)=>t+o.q,0))} tableros) quedan en el bloque 3 porque el tablero cortado no alcanza para la línea completa.`);
+ const byCode=new Map();for(const x of seq){if(!x.date)continue;(byCode.get(x.r.B)||byCode.set(x.r.B,[]).get(x.r.B)).push(x)}
+ for(const[c,xs] of byCode){const ds=[...new Set(xs.map(x=>iso(x.date)))];if(ds.length>1)al.push(`<b>${esc(c)}</b> ${esc(xs[0].r.C)} se repite en ${ds.length} fechas (${xs.map(x=>esc(fd(x.date))+': '+x.tab).join(', ')}). Se puede pasar en una sola corrida si hay tablero.`)}
+ if(kbm==='out')al.push('Las filas sin fecha de entrega están fuera del plan.');
+ if(!al.length)al.push('Sin alertas.');
+ document.getElementById('alerts').innerHTML=al.map(a=>`<li>${a}</li>`).join('');
+}
+const RL={A:'A · Número orden',B:'B · No Item',C:'C · Descripción',D:'D · Medida',E:'E · Cliente / ref.',F:'F · Cantidad pedido',G:'G · Fecha entrega',H:'H · Código cortado',I:'I · Descripción cortado',J:'J · Cantidad cortado',L:'L · Arena código',M:'M · Arena descripción',N:'N · Arena cantidad'};
+const NUMC=new Set(['F','J','N']);
+document.getElementById('raw').innerHTML=`<thead><tr><th>Fila</th>${Object.values(RL).map((h,i)=>`<th${NUMC.has(Object.keys(RL)[i])?' class="n"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${D.rows.map(r=>`<tr><td class="n">${r.fila}</td>${Object.keys(RL).map(k=>{let v=r[k];if(k==='G')v=v?fd(pdate(v)):'—';else if(v===null||v===undefined||(v===0&&!NUMC.has(k)))v='—';return `<td${NUMC.has(k)?' class="n"':''}>${esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+document.getElementById('foot').innerHTML=`Fuente: KAMBAN PET.xlsx, pestaña PLAN PRODUCCION (OneDrive, LAMINADORA PET / ADMINISTRATIVO). Datos de la hoja al ${esc(fd(base))} ${base.getFullYear()}; página generada ${esc(D.meta.generado)}. Borrador: no reemplaza la planificación oficial.`;
+
+function buildXlsx(ExcelJS,L,fecha){
+ const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Plan PET',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.25,right:.25,top:.4,bottom:.4,header:.2,footer:.2}},views:[{state:'frozen',ySplit:3}]});
+ ws.headerFooter.oddFooter='&LKAMBAN PET · Plan Laminadora&RPágina &P de &N';
+ const cols=[['#',4],['Entrega',11],['Orden',10],['Cliente / ref.',24],['Código PET',13],['Color / familia',18],['Descripción',30],['Esp.',5],['Tab.',6],['Pas.',6],['Cortado código',13],['Cortado descripción',28],['Cortado saldo − usa = queda',14],['Arena código',13],['Arena saldo − usa = queda',14],['Estado',11],['Listo',7],['Extra no conf.',8]];
+ ws.columns=cols.map(([h,w])=>({width:w}));
+ const thin={style:'thin',color:{argb:'FFB0B6BB'}},brd={top:thin,bottom:thin,left:thin,right:thin};
+ ws.mergeCells(1,1,1,cols.length);const t=ws.getCell(1,1);t.value=`PLAN DE PRODUCCIÓN LAMINADORA PET · datos KAMBAN PET al ${fecha}`;t.font={bold:true,size:14};
+ ws.mergeCells(2,1,2,cols.length);ws.getCell(2,1).value='Orden: fecha de entrega → color/acabado → código → espesor. Bloque 1 producción con material, 2 muestras, 3 pendiente por falta de tablero cortado.';ws.getCell(2,1).font={italic:true,size:9,color:{argb:'FF5B6168'}};
+ const hr=ws.getRow(3);cols.forEach(([h],i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'},size:9};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B5D63'}};c.alignment={wrapText:true,vertical:'middle',horizontal:'center'};c.border=brd});hr.height=30;
+ ws.pageSetup.printTitlesRow='3:3';
+ const flx=m=>m?`${m.before} − ${m.u} = ${m.after}`:'';
+ let n=0;
+ const block=(arr,title,argb)=>{if(!arr.length)return;const r=ws.addRow([`${title} · ${arr.length} líneas · ${arr.reduce((a,o)=>a+o.q,0)} tableros`]);ws.mergeCells(r.number,1,r.number,cols.length);r.getCell(1).font={bold:true,size:11};r.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb}};
+  let prev=null;for(const{x,q,pend}of arr){n++;const chg=prev&&(prev.fam!==x.fam||prev.col.n!==x.col.n);prev=x;
+   const row=ws.addRow([n,x.date?fd(x.date):'sin fecha',x.r.A||'',x.r.E||'',x.r.B,`${x.col.n} ${FAM[x.fam]}`,x.r.C,x.esp,q,q*x.caras,x.r.H||'',x.r.I||'',pend?`hay ${x.m[1]?x.m[1].before:0}`:flx(x.m[1]),x.r.L||'',pend?(x.m[0]?`hay ${x.m[0].before}`:''):flx(x.m[0]),pend?`NO ALCANZA (hay ${x.avail} de ${x.tab})`:'OK',mkv(x.key).ok?'✔':'',mkv(x.key).extra||'']);
+   row.eachCell({includeEmpty:true},(c,i)=>{c.border=brd;c.font={size:9,bold:i===5||i===11};c.alignment={vertical:'top',wrapText:true,horizontal:[1,8,9,10].includes(i)?'right':'left'};if(chg)c.border={...brd,top:{style:'medium',color:{argb:'FF0B5D63'}}}});
+   const sw=row.getCell(6);sw.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+x.col.h.slice(1).toUpperCase()}};sw.font={size:9,bold:true,color:{argb:txtc(x.col.h)==='#ffffff'?'FFFFFFFF':'FF14161A'}};
+   const st=row.getCell(16);st.font={size:9,bold:true,color:{argb:pend?'FFA1300F':'FF2F6B3A'}}}};
+ block(L.B1,'1. PRODUCCIÓN CON MATERIAL','FFE3F0F1');block(L.B2,'2. MUESTRAS CON MATERIAL','FFF1ECE3');block(L.B3,'3. PENDIENTE POR FALTA DE TABLERO CORTADO','FFF6E3DD');
+ return wb}
+
+const HI=[{"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1054748, "cliente": "SQ-7507/KOMEX-PANAMA", "codigo": "FIBPPHC0010", "descripcion": "MDF PETRH VISONMT.PLUS/MEL 15", "medida": "1220X2440X15", "cantidad": 2, "entrega": "2026-12-14"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056096, "cliente": "MUESTRA#413 CD PIFO", "codigo": "FIBPBRC0018", "descripcion": "MDF PET CASHMERE HG/MEL 4818", "medida": "1220X2440X18", "cantidad": 9, "entrega": "2026-12-13"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056119, "cliente": "MUESTRA#414 CD PIFO", "codigo": "FIBPMPC0003", "descripcion": "MDF PETAZULMTPLUS/MEL 4818", "medida": "1220X2440X18", "cantidad": 3, "entrega": "2026-12-13"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056120, "cliente": "MUESTRA#414 CD PIFO", "codigo": "FIBPMPC0002", "descripcion": "MDF PETVERDEMTPLUS/MEL 4818", "medida": "1220X2440X18", "cantidad": 1, "entrega": "2026-12-13"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056136, "cliente": "CUENCA  ESTANDAR", "codigo": "FIBPMPC0015", "descripcion": "MDF PETANTRA.MTPLUS/MEL 4815", "medida": "1220X2440X15", "cantidad": 22, "entrega": "2026-12-12"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056253, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPMTC0006", "descripcion": "FP PET CASHMERE MT/MELA 4818", "medida": "1220X2440X18", "cantidad": 20, "entrega": "2026-12-12"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056618, "cliente": "CUENCA  ESTANDAR", "codigo": "FIBPMTC0008", "descripcion": "MDF PET CASHMERE MT/MEL 4815", "medida": "1220X2440X15", "cantidad": 22, "entrega": "2026-12-13"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056717, "cliente": "SQ-7628/COMASA-VENEZUELA", "codigo": "FIBPBRC0002", "descripcion": "MDF PET 2C BLANCO HG 4815", "medida": "1220X2440X15", "cantidad": 22, "entrega": "2026-12-31"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056718, "cliente": "SQ-7628/COMASA-VENEZUELA", "codigo": "FIBPBRC0004", "descripcion": "MDF PET BLANCO HG/MEL 4815", "medida": "1220X2440X15", "cantidad": 22, "entrega": "2026-12-31"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056744, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPMTC0008", "descripcion": "MDF PET CASHMERE MT/MEL 4815", "medida": "1220X2440X15", "cantidad": 44, "entrega": "2026-12-14"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056745, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPMTC0006", "descripcion": "FP PET CASHMERE MT/MELA 4818", "medida": "1220X2440X18", "cantidad": 20, "entrega": "2026-12-14"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056746, "cliente": "REPOSICION AUT. EDIM-GYE", "codigo": "FIBPMHC0008", "descripcion": "MDF PETRH CASHMEREMT/MEL 4815", "medida": "1220X2440X15", "cantidad": 44, "entrega": "2026-12-14"}, {"salida": "2026-12-15 14:14", "tipo": "total", "orden": 1056788, "cliente": "DECOMADERAS GUARNIZO", "codigo": "FIBPBRC0008", "descripcion": "MDF PET ANTRACITA HG/MEL 4815", "medida": "1220X2440X15", "cantidad": 22, "entrega": "2026-12-18"}, {"orden": 1055106, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPMHC0004", "descripcion": "MDF PETRH BLANCOMT/MEL 4815", "medida": "esp. 15 mm", "cantidad": 22, "entrega": "2026-12-07", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1055105, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPMHC0007", "descripcion": "MDF PETRH CASHMEREMT/MEL 4818", "medida": "esp. 18 mm", "cantidad": 20, "entrega": "2026-12-07", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054685, "cliente": "GERMAN HIDALGO", "codigo": "FIBPBRC0003", "descripcion": "MDF PET BLANCO HG/MEL 4818", "medida": "esp. 18 mm", "cantidad": 11, "entrega": "2026-12-10", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054705, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPBHC0004", "descripcion": "MDF PETRH BLANCOHG/MEL 4818", "medida": "esp. 18 mm", "cantidad": 20, "entrega": "2026-12-11", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1055107, "cliente": "REPOSICION AUT. EDIM-UIO", "codigo": "FIBPBRC0005", "descripcion": "MDF PETANTRACITAHG/MEL 4818", "medida": "esp. 18 mm", "cantidad": 20, "entrega": "2026-12-12", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054907, "cliente": "SQ-7597/CORPORACION-PERU", "codigo": "FIBPMTC0006", "descripcion": "FP PET CASHMERE MT/MELA 4818", "medida": "esp. 18 mm", "cantidad": 20, "entrega": "2026-12-16", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054969, "cliente": "SQ-7596/MADECENT-EL SALVA", "codigo": "FIBPBHC0005", "descripcion": "MDF PETRH ANTRACI.HG/MEL 4815", "medida": "esp. 15 mm", "cantidad": 44, "entrega": "2026-12-30", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054943, "cliente": "MUESTRA#410 CD AUSTRO", "codigo": "FIBPBRC0019", "descripcion": "MDF PET VISON HG/MEL 4818", "medida": "esp. 18 mm", "cantidad": 2, "entrega": "2026-12-08", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMPC0006", "descripcion": "FP PET VERDE MT PLUS/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMPC0007", "descripcion": "FP PET AZUL MT PLUS/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMPC0008", "descripcion": "FP PET VISON MT PLUS/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMPC0009", "descripcion": "FP PET NEGRO MT PLUS/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1055108, "cliente": "REPOSICION AUT. EDIM-GYE", "codigo": "FIBPBHC0003", "descripcion": "MDF PETRH BLANCOHG/MEL 4815", "medida": "esp. 15 mm", "cantidad": 44, "entrega": "2026-12-12", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054746, "cliente": "SQ-7507/KOMEX-PANAMA", "codigo": "FIBPMHC0008", "descripcion": "MDF PETRH CASHMEREMT/MEL 4815", "medida": "esp. 15 mm", "cantidad": 132, "entrega": "2026-12-14", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054748, "cliente": "SQ-7507/KOMEX-PANAMA", "codigo": "FIBPPHC0010", "descripcion": "MDF PETRH VISONMT.PLUS/MEL 15", "medida": "esp. 15 mm", "cantidad": 86, "entrega": "2026-12-14", "tipo": "parcial", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054747, "cliente": "SQ-7507/KOMEX-PANAMA", "codigo": "FIBPPHC0001", "descripcion": "MDF PETRH ANTRA.MT.PLUS/MEL 15", "medida": "esp. 15 mm", "cantidad": 132, "entrega": "2026-12-14", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054749, "cliente": "SQ-7507/KOMEX-PANAMA", "codigo": "FIBPPHC0007", "descripcion": "MDF PETRH NEGROMT.PLUS/MEL 15", "medida": "esp. 15 mm", "cantidad": 44, "entrega": "2026-12-14", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": 1054968, "cliente": "SQ-7596/MADECENT-EL SALVA", "codigo": "FIBPBHC0003", "descripcion": "MDF PETRH BLANCOHG/MEL 4815", "medida": "esp. 15 mm", "cantidad": 44, "entrega": "2026-12-30", "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPBRC0006", "descripcion": "FP PET BLANCO HG/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMTC0009", "descripcion": "FP PET CASHMERE MT/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMTC0010", "descripcion": "FP PET BLANCO MT/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPBRC0007", "descripcion": "FP PET ANTRACITA HG/MELA 489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}, {"orden": null, "cliente": null, "codigo": "FIBPMPC0010", "descripcion": "FP PET ANTRACI.MT PLUS/MELA489", "medida": "esp. 9 mm", "cantidad": 2, "entrega": null, "tipo": "total", "salida": "2026-12-11 00:00", "rango": "entre el 5 y el 11 dic"}];
+const fsal=s=>{const d=pdate(s.slice(0,10));return `${fd(d)} ${d.getFullYear()} ${s.slice(11)}`};
+const HC=[['Salió del plan','salida'],['Tipo','tipo'],['Orden','orden'],['Cliente / ref.','cliente'],['Código','codigo'],['Descripción','descripcion'],['Medida','medida'],['Cantidad','cantidad'],['Entrega','entrega']];
+const hfilt=()=>{const q=document.getElementById('hq').value.trim().toUpperCase();return q?HI.filter(h=>[h.orden,h.cliente,h.codigo,h.descripcion].some(v=>String(v??'').toUpperCase().includes(q))):HI};
+function renderHist(){const L=hfilt();const t=document.getElementById('hist');
+ if(!HI.length){t.innerHTML='<tbody><tr><td class="mut">Todavía no hay registros. El histórico empieza a llenarse con la próxima actualización del KAMBAN en la que salga alguna línea.</td></tr></tbody>';return}
+ t.innerHTML=`<thead><tr>${HC.map(([h,k])=>`<th${k==='cantidad'?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${L.map(h=>`<tr>${HC.map(([_,k])=>{let v=h[k];if(k==='salida')v=h.rango||fsal(v);else if(k==='tipo')v=v==='parcial'?'Parcial':'Completa';else if(k==='entrega')v=v?fd(pdate(v)):'—';else if(k==='orden')v=v||'Kanban';return `<td${k==='cantidad'?' class="n"':k==='salida'||k==='codigo'?' class="nw"':''}>${esc(v??'—')}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ document.getElementById('hmsg').textContent=`${L.length} líneas · ${L.reduce((a,h)=>a+num(h.cantidad),0)} tableros${L.length!==HI.length?' (filtrado)':''}`}
+document.getElementById('hq').addEventListener('input',renderHist);renderHist();
+const showTab=t=>{const h=t==='hist';document.getElementById('pv-plan').hidden=h;document.getElementById('pv-head').hidden=h;document.getElementById('lead').hidden=h;document.getElementById('pv-hist').hidden=!h;document.getElementById('tb-plan').setAttribute('aria-selected',!h);document.getElementById('tb-hist').setAttribute('aria-selected',h);try{localStorage.setItem('tab',t)}catch(e){}};
+document.getElementById('tb-plan').onclick=()=>showTab('plan');document.getElementById('tb-hist').onclick=()=>showTab('hist');
+try{if(localStorage.getItem('tab')==='hist')showTab('hist')}catch(e){}
+function buildHist(ExcelJS){const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Histórico',{views:[{state:'frozen',ySplit:1}]});
+ ws.columns=[['Fecha salida',12],['Hora',7],['Salió del plan',20],['Tipo',9],['Orden',10],['Cliente / ref.',28],['Código',14],['Descripción',34],['Medida',15],['Cantidad',9],['Fecha entrega',12]].map(([header,width])=>({header,width}));
+ for(const h of hfilt())ws.addRow([pdate(h.salida.slice(0,10)),h.rango?'':h.salida.slice(11),h.rango||fsal(h.salida),h.tipo==='parcial'?'Parcial':'Completa',h.orden||'Kanban',h.cliente||'',h.codigo||'',h.descripcion||'',h.medida||'',num(h.cantidad),h.entrega?pdate(h.entrega):'']);
+ ws.getColumn(1).numFmt='dd/mm/yyyy';ws.getColumn(11).numFmt='dd/mm/yyyy';
+ const hr=ws.getRow(1);hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B5D63'}}});ws.autoFilter={from:'A1',to:'K1'};return wb}
+const xb=document.getElementById('xls'),xm=document.getElementById('xmsg');
+let EJ=null;const loadEJ=()=>EJ||(EJ=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=()=>ok(window.ExcelJS);sc.onerror=()=>{EJ=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
+const NOC=!(window.claude&&claude.use);if(NOC)document.body.classList.add('nomk');
+const dlFallback={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+(NOC?Promise.resolve(dlFallback):claude.use('downloads')).then(dl=>{if(!dl)return;xb.hidden=false;const hb=document.getElementById('hxls'),hm=document.getElementById('hmsg');if(HI.length){hb.hidden=false;hb.addEventListener('click',async()=>{hb.disabled=true;
+  try{const E=await loadEJ();const buf=await buildHist(E).xlsx.writeBuffer();await dl.save({filename:`Historico Laminadora PET ${iso(new Date())}.xlsx`,data:new Blob([buf])})}
+  catch(e){hm.textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar el Excel del histórico.'}finally{hb.disabled=false}})}
+loadEJ().catch(()=>{});
+ xb.addEventListener('click',async()=>{xb.disabled=true;xm.textContent='Preparando el Excel…';
+  try{const E=await loadEJ();const buf=await buildXlsx(E,LAST,fd(base)+' '+base.getFullYear()).xlsx.writeBuffer();
+   await dl.save({filename:`Plan Laminadora PET ${iso(base)}.xlsx`,data:new Blob([buf])});xm.textContent='Excel listo. Ábrelo y usa Imprimir: ya viene en horizontal, ajustado al ancho de una hoja A4.'}
+  catch(e){xm.textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.message==='lib'?'No se pudo cargar el generador de Excel. Revisa la conexión y vuelve a intentar.':'No se pudo generar el Excel ('+((e&&(e.code||e.message))||'error')+').'}
+  finally{xb.disabled=false}})}).catch(()=>{});
+function applyMarks(){const fa=document.activeElement;let nd=0,ex=0,tot=0;const seen=new Set();
+ for(const tr of document.querySelectorAll('#plan tr[data-k]')){const k=tr.dataset.k;const v=mkv(k);tot++;if(v.ok)nd++;ex+=v.extra;seen.add(k);tr.classList.toggle('done',v.ok);
+  const cb=tr.querySelector('.mk-ok'),ni=tr.querySelector('.mk-x'),sm=tr.querySelector('.mk small');const off=!DB||RO;cb.disabled=off;ni.disabled=off;cb.checked=v.ok;if(ni!==fa)ni.value=v.extra||'';
+  if(v.at){const d=new Date(v.at);sm.textContent=isNaN(d)?'':`marcado ${fd(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}else sm.textContent=''}
+ const m=document.getElementById('mkmsg');if(DB)m.textContent=(RO?'Solo lectura: tu acceso no permite marcar. ':'')+`${nd} de ${tot} líneas listas · ${ex} tableros extra`}
+const WQ=new Map();
+const wr=(k,d)=>{const p=(WQ.get(k)||Promise.resolve()).catch(()=>{}).then(()=>DB.doc('marcas/'+k).set(d));WQ.set(k,p);return p};
+document.getElementById('plan').addEventListener('change',async e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k||!DB||RO)return;const cur=mkv(k),nx={ok:cur.ok,extra:cur.extra};
+ if(t.classList.contains('mk-ok'))nx.ok=t.checked;else if(t.classList.contains('mk-x')){nx.extra=Math.max(0,Math.round(Number(t.value)||0));t.value=nx.extra||''}else return;
+ if(nx.ok===cur.ok&&nx.extra===cur.extra)return;const x=all.find(o=>o.key===k);
+ Object.assign(nx,{orden:String(x?.r.A||''),codigo:String(x?.r.B||''),cantidad:x?x.tab:0,at:new Date().toISOString()});MK.set(k,nx);applyMarks();
+ try{await wr(k,nx)}catch(err){const m=document.getElementById('mkmsg');if(err&&err.code==='invalid_argument'){RO=true;applyMarks()}else m.textContent='No se pudo guardar la marca ('+((err&&err.code)||'error')+'). Vuelve a intentar.'}});
+(async()=>{const m=document.getElementById('mkmsg');m.textContent='Cargando marcas…';const tm=setTimeout(()=>{m.textContent='Las marcas todavía no cargan; revisa la conexión.'},10000);
+ if(NOC)return;let db=null;try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){}
+ if(!db){clearTimeout(tm);m.textContent='Para ver y poner marcas hay que abrir la página con sesión iniciada en Claude.';return}
+ try{const u=await claude.use('user');const w=u&&u.can?await u.can('data.write'):null;if(w===false)RO=true}catch(e){}
+ DB=db;db.collection('marcas').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);MK.clear();for(const d of s.docs){const v=d.data();if(v&&typeof v==='object')MK.set(d.id,v)}applyMarks()},
+  err=>{clearTimeout(tm);m.textContent='Se perdió la conexión con las marcas ('+((err&&err.code)||'error')+'). Recarga la página.'});applyMarks()})();
+for(const k in ctl)ctl[k].addEventListener('input',render);
+render();
+}
+</script>
+</body></html>
