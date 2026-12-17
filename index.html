@@ -253,7 +253,7 @@ function buildHist(ExcelJS){const wb=new ExcelJS.Workbook();const ws=wb.addWorks
  const hr=ws.getRow(1);hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B5D63'}}});ws.autoFilter={from:'A1',to:'K1'};return wb}
 const xb=document.getElementById('xls'),xm=document.getElementById('xmsg');
 let EJ=null;const loadEJ=()=>EJ||(EJ=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=()=>ok(window.ExcelJS);sc.onerror=()=>{EJ=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
-const GS="";const NOC=!(window.claude&&claude.use);if(NOC&&!GS)document.body.classList.add('nomk');
+const GS="",SB={"url": "https://vhfdxoabjadmrrcroeio.supabase.co", "key": "sb_publishable_SV500dqq7nUNTPOQKg_ybQ_RY99nkaz"};const NOC=!(window.claude&&claude.use);if(NOC&&!GS&&!SB)document.body.classList.add('nomk');
 const dlFallback={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 (NOC?Promise.resolve(dlFallback):claude.use('downloads')).then(dl=>{if(!dl)return;xb.hidden=false;const hb=document.getElementById('hxls'),hm=document.getElementById('hmsg');if(HI.length){hb.hidden=false;hb.addEventListener('click',async()=>{hb.disabled=true;
   try{const E=await loadEJ();const buf=await buildHist(E).xlsx.writeBuffer();await dl.save({filename:`Historico Laminadora PET ${iso(new Date())}.xlsx`,data:new Blob([buf])})}
@@ -277,10 +277,12 @@ document.getElementById('plan').addEventListener('change',async e=>{const t=e.ta
  Object.assign(nx,{orden:String(x?.r.A||''),codigo:String(x?.r.B||''),cantidad:x?x.tab:0,at:new Date().toISOString()});MK.set(k,nx);applyMarks();
  try{await wr(k,nx)}catch(err){const m=document.getElementById('mkmsg');if(err&&err.code==='invalid_argument'){RO=true;applyMarks()}else m.textContent='No se pudo guardar la marca ('+((err&&err.code)||'error')+'). Vuelve a intentar.'}});
 (async()=>{const m=document.getElementById('mkmsg');m.textContent='Cargando marcas…';const tm=setTimeout(()=>{m.textContent='Las marcas todavía no cargan; revisa la conexión.'},10000);
- if(NOC){if(!GS)return;const PEND=new Map();let first=true;
-  const load=async()=>{try{const r=await fetch(GS,{cache:'no-store'});const j=await r.json();if(!j||!j.ok)throw 0;clearTimeout(tm);MK.clear();for(const[k,v]of Object.entries(j.marcas||{}))if(v&&typeof v==='object')MK.set(k,v);for(const[k,v]of PEND)MK.set(k,v);first=false;applyMarks()}
+ if(NOC){if(!GS&&!SB)return;const PEND=new Map();let first=true;
+ const SH=SB?Object.assign({apikey:SB.key},/^sb_/.test(SB.key)?{}:{Authorization:'Bearer '+SB.key}):null,SU=SB?SB.url.replace(/\/$/,'')+'/rest/v1/marcas':'';
+ const get=SB?async()=>{const r=await fetch(SU+'?select=*',{cache:'no-store',headers:SH});if(!r.ok)throw 0;const a=await r.json();const o={};for(const x of a)o[x.clave]={ok:!!x.ok,extra:x.extra||0,orden:x.orden||'',codigo:x.codigo||'',cantidad:x.cantidad||0,at:x.at||''};return{ok:true,marcas:o}}:async()=>{const r=await fetch(GS,{cache:'no-store'});return r.json()};
+  const load=async()=>{try{const j=await get();if(!j||!j.ok)throw 0;clearTimeout(tm);MK.clear();for(const[k,v]of Object.entries(j.marcas||{}))if(v&&typeof v==='object')MK.set(k,v);for(const[k,v]of PEND)MK.set(k,v);first=false;applyMarks()}
    catch(e){clearTimeout(tm);if(first)m.textContent='No se pudieron cargar las marcas; revisa la conexión. Se reintenta solo.'}};
-  DB={doc:p=>({set:async d=>{const k=p.replace(/^marcas\//,'');PEND.set(k,d);try{const r=await fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k,d})});const j=await r.json();if(!j||!j.ok)throw{code:(j&&j.error)||'hoja'}}finally{PEND.delete(k)}}})};
+  DB={doc:p=>({set:async d=>{const k=p.replace(/^marcas\//,'');PEND.set(k,d);try{if(SB){const r=await fetch(SU+'?on_conflict=clave',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},SH),body:JSON.stringify({clave:k,ok:!!d.ok,extra:d.extra||0,orden:d.orden||'',codigo:d.codigo||'',cantidad:d.cantidad||0,at:d.at||new Date().toISOString()})});if(!r.ok)throw{code:'base '+r.status};return}const r=await fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k,d})});const j=await r.json();if(!j||!j.ok)throw{code:(j&&j.error)||'hoja'}}finally{PEND.delete(k)}}})};
   applyMarks();await load();setInterval(load,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});return}
  let db=null;try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){}
  if(!db){clearTimeout(tm);m.textContent='Para ver y poner marcas hay que abrir la página con sesión iniciada en Claude.';return}
