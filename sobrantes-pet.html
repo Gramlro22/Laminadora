@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sobrantes PET · m² por rollo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f2225;--ink:#eef0f2;--mut:#a3acb7;--rule:#3a4046;--soft:#2a2e32;--ac:#E8590C;--warn:#ff7b72;--ok:#7fd08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800}h2{font-size:20px;margin:28px 0 10px}
+.sub{color:var(--mut);margin:8px 0 0}
+.fixed{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.fixed span{background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mut)}
+.fixed b{color:var(--ink)}
+.card{margin-top:22px;padding:18px;background:var(--soft);border-radius:12px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{font:600 28px Archivo,Inter,sans-serif;min-height:60px;padding:6px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input.small{font:16px Inter,sans-serif;min-height:48px}
+.grow{flex:1 1 200px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.res{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:2px solid var(--ink)}
+.res div{padding:12px 0;border-bottom:1px solid var(--rule)}
+.res b{display:block;font:800 clamp(34px,8vw,48px)/1.05 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.res .m2 b{color:var(--ac)}
+.res span{color:var(--mut);font-size:14px}
+.err{color:var(--warn);font-weight:600;min-height:1.5em;margin-top:8px}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:0;background:var(--ac);color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--rule);color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}
+tfoot td{font:800 18px Archivo,sans-serif;border-top:2px solid var(--ink)}
+td button{min-height:36px;padding:0 10px;font-size:14px}
+.empty{color:var(--mut);font-size:14px}
+.foot{color:var(--mut);font-size:13px;margin-top:28px}
+</style></head><body><div class="wrap">
+<h1>Sobrantes de bobinas PET</h1>
+<p class="sub">Mide el diámetro exterior del rollo con la cinta y escríbelo en milímetros. El cálculo sale solo.</p>
+<div class="fixed"><span>Espesor <b>0,26 mm</b></span><span>Canuto <b>92 mm</b></span><span>Ancho <b>1,25 m</b></span></div>
+
+<div class="card">
+  <label for="D">Diámetro del rollo (mm)</label>
+  <input id="D" type="number" inputmode="decimal" min="0" step="1" placeholder="Ej. 200" autofocus>
+  <div class="err" id="err" role="alert"></div>
+  <div class="res" aria-live="polite">
+    <div><b id="ml">–</b><span>metros lineales</span></div>
+    <div class="m2"><b id="m2">–</b><span>m² de PET</span></div>
+  </div>
+  <h2>Guardar en la lista (opcional)</h2>
+  <div class="row">
+    <div class="grow"><label for="cod">Código o color</label><input id="cod" class="small" type="text" placeholder="Ej. Roble HG"></div>
+    <div class="grow"><label for="oi">OI</label><input id="oi" class="small" type="text" inputmode="numeric" placeholder="Ej. 9235"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button id="add" disabled>Agregar rollo</button></div>
+</div>
+
+<h2>Rollos medidos</h2>
+<div id="list"></div>
+<div class="row" style="margin-top:12px"><button class="ghost" id="clear">Borrar lista</button></div>
+<p class="foot">Fórmula: metros lineales = π × (D² − 92²) ÷ (4 × 0,26) ÷ 1000; m² = metros lineales × 1,25. La lista se guarda solo en este teléfono o computador.</p>
+</div>
+<script>
+const E=0.26,C=92,W=1.25,KEY='sobrantesPET';
+const $=id=>document.getElementById(id);
+const f1=n=>n.toLocaleString('es-EC',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=n=>n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const calc=D=>{const ml=Math.PI*(D*D-C*C)/(4*E)/1000;return{ml,m2:ml*W}};
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+let cur=null;
+function update(){
+  const v=$('D').value.trim(),D=parseFloat(v.replace(',','.'));cur=null;$('err').textContent='';
+  if(v===''||isNaN(D)){$('ml').textContent='–';$('m2').textContent='–'}
+  else if(D<=C){$('ml').textContent='–';$('m2').textContent='–';$('err').textContent='El diámetro del rollo debe ser mayor que el canuto (92 mm).'}
+  else{cur={D,...calc(D)};$('ml').textContent=f1(cur.ml);$('m2').textContent=f2(cur.m2)}
+  $('add').disabled=!cur;
+}
+function render(){
+  localStorage.setItem(KEY,JSON.stringify(items));
+  const box=$('list');box.replaceChildren();
+  if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent='Todavía no hay rollos en la lista.';box.append(p);return}
+  const t=document.createElement('table');
+  t.innerHTML='<thead><tr><th>N°</th><th>Código / OI</th><th>D (mm)</th><th>m lineales</th><th>m²</th><th></th></tr></thead>';
+  const tb=document.createElement('tbody');let sm=0,s2=0;
+  items.forEach((it,i)=>{sm+=it.ml;s2+=it.m2;const tr=document.createElement('tr');
+    [String(i+1),[it.cod,it.oi?'OI '+it.oi:''].filter(Boolean).join(' · ')||'—',String(it.D),f1(it.ml),f2(it.m2)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});
+    const td=document.createElement('td'),b=document.createElement('button');b.className='ghost';b.textContent='Quitar';b.addEventListener('click',()=>{items.splice(i,1);render()});td.append(b);tr.append(td);tb.append(tr)});
+  const tf=document.createElement('tfoot'),tr=document.createElement('tr');
+  ['','Total','',f1(sm),f2(s2),''].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});tf.append(tr);
+  t.append(tb,tf);box.append(t);
+}
+$('D').addEventListener('input',update);
+$('add').addEventListener('click',()=>{if(!cur)return;items.push({cod:$('cod').value.trim(),oi:$('oi').value.trim(),...cur});$('D').value='';$('cod').value='';$('oi').value='';update();render();$('D').focus()});
+$('D').addEventListener('keydown',e=>{if(e.key==='Enter'&&cur)$('add').click()});
+$('clear').addEventListener('click',()=>{items=[];render()});
+update();render();
+</script></body></html>
