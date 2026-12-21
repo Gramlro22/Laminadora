@@ -14,6 +14,12 @@ h1{font-size:clamp(28px,6vw,40px);font-weight:800}h2{font-size:20px;margin:28px 
 .fixed{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .fixed span{background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mut)}
 .fixed b{color:var(--ink)}
+.params{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;padding:14px;border:1px solid var(--rule);border-radius:12px}
+.params input{font:600 18px Archivo,Inter,sans-serif;min-height:48px}
+.params .note{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mut);font-size:13px}
+.params .note button{min-height:40px;font-size:14px}
+.params.changed{border-color:var(--ac)}
+@media(max-width:460px){.params{grid-template-columns:1fr 1fr}}
 .card{margin-top:22px;padding:18px;background:var(--soft);border-radius:12px}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -40,8 +46,13 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 .foot{color:var(--mut);font-size:13px;margin-top:28px}
 </style></head><body><div class="wrap">
 <h1>Sobrantes de bobinas PET</h1>
-<p class="sub">Mide el diámetro exterior del rollo con la cinta y escríbelo en milímetros. El cálculo sale solo.</p>
-<div class="fixed"><span>Espesor <b>0,26 mm</b></span><span>Canuto <b>92 mm</b></span><span>Ancho <b>1,25 m</b></span></div>
+<p class="sub">Mide el diámetro exterior del rollo y escríbelo en milímetros. El cálculo sale solo.</p>
+<div class="params" id="params">
+  <div><label for="pe">Espesor (mm)</label><input id="pe" type="number" inputmode="decimal" min="0" step="0.01" value="0.26"></div>
+  <div><label for="pc">Canuto (mm)</label><input id="pc" type="number" inputmode="decimal" min="0" step="1" value="92"></div>
+  <div><label for="pw">Ancho (m)</label><input id="pw" type="number" inputmode="decimal" min="0" step="0.01" value="1.25"></div>
+  <div class="note"><span id="pnote">Valores por defecto del PET. Cámbialos solo si mides otro material (otro PET, PVC, subbobinas).</span><button class="ghost" id="reset">Volver a 0,26 · 92 · 1,25</button></div>
+</div>
 
 <div class="card">
   <label for="D">Diámetro del rollo (mm)</label>
@@ -62,21 +73,28 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 <h2>Rollos medidos</h2>
 <div id="list"></div>
 <div class="row" style="margin-top:12px"><button class="ghost" id="clear">Borrar lista</button></div>
-<p class="foot">Fórmula: metros lineales = π × (D² − 92²) ÷ (4 × 0,26) ÷ 1000; m² = metros lineales × 1,25. La lista se guarda solo en este teléfono o computador.</p>
+<p class="foot">Fórmula: metros lineales = π × (D² − canuto²) ÷ (4 × espesor) ÷ 1000; m² = metros lineales × ancho. Al recargar la página vuelven los valores por defecto. La lista se guarda solo en este teléfono o computador.</p>
 </div>
 <script>
-const E=0.26,C=92,W=1.25,KEY='sobrantesPET';
+const DEF={e:0.26,c:92,w:1.25},KEY='sobrantesPET';
 const $=id=>document.getElementById(id);
 const f1=n=>n.toLocaleString('es-EC',{minimumFractionDigits:1,maximumFractionDigits:1});
 const f2=n=>n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
-const calc=D=>{const ml=Math.PI*(D*D-C*C)/(4*E)/1000;return{ml,m2:ml*W}};
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const P=()=>({e:num('pe'),c:num('pc'),w:num('pw')});
+const f=n=>n.toLocaleString('es-EC',{maximumFractionDigits:3});
+const calc=(D,p)=>{const ml=Math.PI*(D*D-p.c*p.c)/(4*p.e)/1000;return{ml,m2:ml*p.w}};
 let items=[];try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 let cur=null;
 function update(){
   const v=$('D').value.trim(),D=parseFloat(v.replace(',','.'));cur=null;$('err').textContent='';
   if(v===''||isNaN(D)){$('ml').textContent='–';$('m2').textContent='–'}
-  else if(D<=C){$('ml').textContent='–';$('m2').textContent='–';$('err').textContent='El diámetro del rollo debe ser mayor que el canuto (92 mm).'}
-  else{cur={D,...calc(D)};$('ml').textContent=f1(cur.ml);$('m2').textContent=f2(cur.m2)}
+  const p=P(),bad=!(p.e>0&&p.c>0&&p.w>0);
+  $('params').classList.toggle('changed',p.e!==DEF.e||p.c!==DEF.c||p.w!==DEF.w);
+  if(bad){$('ml').textContent='–';$('m2').textContent='–';$('err').textContent='Espesor, canuto y ancho deben ser mayores que 0.'}
+  else if(v===''||isNaN(D)){}
+  else if(D<=p.c){$('ml').textContent='–';$('m2').textContent='–';$('err').textContent='El diámetro del rollo debe ser mayor que el canuto ('+f(p.c)+' mm).'}
+  else{cur={D,e:p.e,c:p.c,w:p.w,...calc(D,p)};$('ml').textContent=f1(cur.ml);$('m2').textContent=f2(cur.m2)}
   $('add').disabled=!cur;
 }
 function render(){
@@ -84,16 +102,18 @@ function render(){
   const box=$('list');box.replaceChildren();
   if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent='Todavía no hay rollos en la lista.';box.append(p);return}
   const t=document.createElement('table');
-  t.innerHTML='<thead><tr><th>N°</th><th>Código / OI</th><th>D (mm)</th><th>m lineales</th><th>m²</th><th></th></tr></thead>';
+  t.innerHTML='<thead><tr><th>N°</th><th>Código / OI</th><th>D (mm)</th><th>m lineales</th><th>m²</th><th>e · canuto · ancho</th><th></th></tr></thead>';
   const tb=document.createElement('tbody');let sm=0,s2=0;
   items.forEach((it,i)=>{sm+=it.ml;s2+=it.m2;const tr=document.createElement('tr');
-    [String(i+1),[it.cod,it.oi?'OI '+it.oi:''].filter(Boolean).join(' · ')||'—',String(it.D),f1(it.ml),f2(it.m2)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});
+    [String(i+1),[it.cod,it.oi?'OI '+it.oi:''].filter(Boolean).join(' · ')||'—',String(it.D),f1(it.ml),f2(it.m2),it.e?f(it.e)+' · '+f(it.c)+' · '+f(it.w):'0,26 · 92 · 1,25'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});
     const td=document.createElement('td'),b=document.createElement('button');b.className='ghost';b.textContent='Quitar';b.addEventListener('click',()=>{items.splice(i,1);render()});td.append(b);tr.append(td);tb.append(tr)});
   const tf=document.createElement('tfoot'),tr=document.createElement('tr');
-  ['','Total','',f1(sm),f2(s2),''].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});tf.append(tr);
+  ['','Total','',f1(sm),f2(s2),'',''].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});tf.append(tr);
   t.append(tb,tf);box.append(t);
 }
 $('D').addEventListener('input',update);
+['pe','pc','pw'].forEach(id=>$(id).addEventListener('input',update));
+$('reset').addEventListener('click',()=>{$('pe').value=DEF.e;$('pc').value=DEF.c;$('pw').value=DEF.w;update()});
 $('add').addEventListener('click',()=>{if(!cur)return;items.push({cod:$('cod').value.trim(),oi:$('oi').value.trim(),...cur});$('D').value='';$('cod').value='';$('oi').value='';update();render();$('D').focus()});
 $('D').addEventListener('keydown',e=>{if(e.key==='Enter'&&cur)$('add').click()});
 $('clear').addEventListener('click',()=>{items=[];render()});
