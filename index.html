@@ -61,9 +61,8 @@ tr.lk td.mk input{opacity:.6}.tag.pt{color:#ff8a4c}
 <div id="pv-hist" hidden>
 <section class="band" style="padding-top:24px" id="histo"><div class="wrap">
 <div class="hrow"><h2>Histórico de lo producido, últimos 45 días</h2><button id="hxls" type="button" hidden>Descargar histórico (Excel)</button></div>
-<form class="ctl" onsubmit="return false" style="margin-top:0"><label for="hq" style="flex:1 1 240px">Buscar orden, cliente o código<input id="hq" type="search" style="width:100%"></label>
-<label for="hb">Ordenar y filtrar por<select id="hb"><option value="marcado">Hora en que planta marcó</option><option value="salida">Hora en que salió del plan</option></select></label>
-<label for="hd">Desde<input id="hd" type="date"></label><label for="hh">Hasta<input id="hh" type="date"></label></form>
+<form class="ctl" onsubmit="return false" style="margin-top:0"><label for="hb">Ordenar y filtrar por<select id="hb"><option value="marcado">Hora en que planta marcó</option><option value="salida">Hora en que salió del plan</option></select></label>
+<label for="hmes">Mes<select id="hmes"><option value="">Todos los meses</option></select></label></form>
 <p id="hmsg" class="mut" style="margin:0 0 8px;font-size:14px" aria-live="polite"></p>
 <div class="scroll"><table class="stack" id="hist"></table></div>
 </div></section>
@@ -174,11 +173,15 @@ const HP=()=>{const o=[];for(const x of all){const v=mkv(x.key),t=s=>{const d=ne
  if(rp)o.push({...b,marcado:m,marca:'Listo',extra:v.extra,salida:t(rp.at),tipo:'reportado',key:x.key});
  else if(v.ok&&!ya(m))o.push({...b,marcado:m,marca:'Listo',tipo:'planta',extra:v.extra})}return o};
 const TIPO=h=>h.tipo==='reportado'?'Reportado (admin)':h.tipo==='pplanta'?(h.hechos?`Parcial planta (faltan ${Math.max(0,h.de-h.hechos)} de ${h.de})`:`Parcial planta (sin cantidad, de ${h.de})`):h.tipo==='planta'?'Listo planta'+(h.extra?` (+${h.extra} extra)`:''):h.tipo==='parcial'?'Parcial':'Completa';
-const HE=['hq','hb','hd','hh'].map(i=>document.getElementById(i));
+const HE=['hb','hmes'].map(i=>document.getElementById(i));
+const hdia=(x,b)=>(b==='marcado'?x.marcado||x.salida:x.salida||x.marcado)||'';
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function meses(A){const s=HE[1],v=s.value,ms=[...new Set(A.flatMap(x=>[x.marcado,x.salida]).filter(Boolean).map(t=>t.slice(0,7)))].sort().reverse();if(v&&!ms.includes(v))ms.push(v);
+ const h='<option value="">Todos los meses</option>'+ms.map(m=>`<option value="${m}">${MESL[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h;s.value=v}}
 const HA=()=>HP().concat(HI);
-const hfilt=()=>{const[q,b,d,h]=HE.map(e=>e.value),Q=q.trim().toUpperCase(),ord=x=>(b==='marcado'?x.marcado||x.salida:x.salida||'9'+x.marcado)||'';
- return HA().filter(x=>{if(Q&&![x.orden,x.cliente,x.codigo,x.descripcion].some(v=>String(v??'').toUpperCase().includes(Q)))return false;if(!d&&!h)return true;const f=(x[b]||'').slice(0,10);return !!f&&(!d||f>=d)&&(!h||f<=h)}).sort((a,c)=>ord(a)<ord(c)?1:ord(a)>ord(c)?-1:0)};
-function renderHist(){const L=hfilt(),NA=HA().length;const t=document.getElementById('hist');
+const hfilt=()=>{const[b,m]=HE.map(e=>e.value),ord=x=>(b==='salida'&&!x.salida?'9':'')+hdia(x,b);
+ return HA().filter(x=>!m||hdia(x,b).startsWith(m)).sort((a,c)=>ord(a)<ord(c)?1:ord(a)>ord(c)?-1:0)};
+function renderHist(){meses(HA());const L=hfilt(),NA=HA().length;const t=document.getElementById('hist');
  if(!NA){t.innerHTML='<tbody><tr><td class="mut">Todavía no hay registros. El histórico empieza a llenarse con la próxima actualización del KAMBAN en la que salga alguna línea.</td></tr></tbody>';return}
  t.innerHTML=`<thead><tr>${HC.map(([h,k])=>`<th${k==='cantidad'?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${L.map(h=>`<tr>${HC.map(([_,k])=>{let v=h[k];if(k==='salida')v=h.rango||(v?fsal(v):'Sigue en el plan');else if(k==='marcado')v=v?fsal(v):'—';else if(k==='tipo')v=TIPO(h);else if(k==='entrega')v=v?fd(pdate(v)):'—';else if(k==='orden')v=v||'Kanban';return `<td${k==='cantidad'?' class="n"':k==='salida'||k==='marcado'||k==='codigo'?' class="nw"':''}>${k==='marcado'&&h.marcado?`${esc(v)}<br><span class="tag ${h.marca==='Listo'?'good':'pt'}">${esc(h.marca)}</span>`:esc(v??'—')}${k==='tipo'&&h.tipo==='reportado'?`<button type="button" class="rp-un" data-k="${esc(h.key)}">Devolver al plan</button>`:''}</td>`}).join('')}</tr>`).join('')}</tbody>`;
  document.getElementById('hmsg').textContent=`${L.length} líneas · ${L.reduce((a,h)=>a+num(h.cantidad),0)} tableros${L.length!==NA?' (filtrado)':''}`}
